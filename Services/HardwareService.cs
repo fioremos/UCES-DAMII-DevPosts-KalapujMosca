@@ -42,7 +42,11 @@ public class HardwareService : IHardwareService
             else
             {
                 // Fallback a galería en dispositivos sin cámara física (ej. emuladores o PC)
-                foto = await MediaPicker.Default.PickPhotoAsync();
+                var fotos = await MediaPicker.Default.PickPhotosAsync(new MediaPickerOptions
+                {
+                    Title = "Seleccionar imagen para la publicación"
+                });
+                foto = fotos?.FirstOrDefault();
             }
 
             if (foto is null)
@@ -62,23 +66,26 @@ public class HardwareService : IHardwareService
 
             return ResultadoOperacion<string>.Ok(rutaDestino, "Imagen adjuntada correctamente.");
         }
-        catch (FeatureNotSupportedException)
+        catch (FeatureNotSupportedException fnsEx)
         {
+            _logger.LogWarning(fnsEx, "La cámara o galería no está soportada en este dispositivo.");
             return ResultadoOperacion<string>.Fallo(
-                "La cámara o galería no está soportada en este dispositivo.",
+                "Este dispositivo no soporta captura ni selección de imágenes.",
                 TipoError.ErrorCliente);
         }
-        catch (PermissionException)
+        catch (PermissionException pEx)
         {
+            _logger.LogWarning(pEx, "Permiso de cámara o galería denegado por el usuario.");
             return ResultadoOperacion<string>.Fallo(
-                "No se otorgaron los permisos necesarios para acceder a multimedia.",
+                "Se requieren permisos de cámara o galería para adjuntar una foto.",
                 TipoError.ErrorCliente);
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error inesperado al capturar o copiar la imagen al almacenamiento local.");
             return ResultadoOperacion<string>.Fallo(
-                $"Error inesperado al procesar la imagen: {ex.Message}",
-                TipoError.FormatoInvalido);
+                $"No se pudo procesar la imagen: {ex.Message}",
+                TipoError.ErrorPersistencia);
         }
     }
 
@@ -117,29 +124,33 @@ public class HardwareService : IHardwareService
             var coordenadasFormateadas = $"Lat: {ubicacion.Latitude:F4}, Lon: {ubicacion.Longitude:F4}";
             return ResultadoOperacion<string>.Ok(coordenadasFormateadas, "Ubicación GPS obtenida.");
         }
-        catch (FeatureNotSupportedException)
+        catch (FeatureNotSupportedException fnsEx)
         {
+            _logger.LogWarning(fnsEx, "La geolocalización no está soportada en este dispositivo.");
             return ResultadoOperacion<string>.Fallo(
-                "El sensor GPS no está disponible en este dispositivo.",
+                "El dispositivo no cuenta con soporte de ubicación GPS.",
                 TipoError.ErrorCliente);
         }
-        catch (FeatureNotEnabledException)
+        catch (FeatureNotEnabledException fneEx)
         {
+            _logger.LogWarning(fneEx, "Los servicios de ubicación (GPS) están desactivados en el sistema.");
             return ResultadoOperacion<string>.Fallo(
                 "Los servicios de ubicación (GPS) están desactivados en el sistema.",
                 TipoError.ErrorCliente);
         }
-        catch (PermissionException)
+        catch (PermissionException pEx)
         {
+            _logger.LogWarning(pEx, "Permiso de ubicación denegado por el usuario.");
             return ResultadoOperacion<string>.Fallo(
-                "Permiso de geolocalización denegado.",
+                "Permiso de ubicación denegado. Habilitalo desde la configuración del dispositivo.",
                 TipoError.ErrorCliente);
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error inesperado al obtener las coordenadas GPS.");
             return ResultadoOperacion<string>.Fallo(
-                $"Error al obtener coordenadas GPS: {ex.Message}",
-                TipoError.FormatoInvalido);
+                $"No se pudo obtener la ubicación: {ex.Message}",
+                TipoError.ErrorCliente);
         }
     }
 
