@@ -21,14 +21,14 @@ package "ViewModels" {
     class MainViewModel {
 - _postService : IPostService
 - _hardwareService : IHardwareService
-- _estaOcupado : bool
-- _mensajeEstado : string
-- _colorEstado : Color
-- _mostrarFormulario : bool
-- _nuevoTitulo : string
-- _nuevoCuerpo : string
-- _rutaImagenAdjunta : string?
-- _ubicacionCapturada : string?
+- EstaOcupado : bool
+- MensajeEstado : string
+- ColorEstado : Color
+- MostrarFormulario : bool
+- NuevoTitulo : string
+- NuevoCuerpo : string
+- RutaImagenAdjunta : string?
+- UbicacionCapturada : string?
         + Posts : ObservableCollection<Post>
         + EstaOcupado : bool
         + NoEstaOcupado : bool
@@ -53,7 +53,7 @@ package "ViewModels" {
     }
 
     class DetalleViewModel << (C,#ADD1B2) IQueryAttributable >> {
-- _post : Post?
+- Post : Post?
         + Post : Post?
         + VolverCommand : IAsyncRelayCommand
         + ApplyQueryAttributes(query : IDictionary<string, object>) : void

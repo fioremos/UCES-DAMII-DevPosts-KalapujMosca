@@ -17,8 +17,8 @@ public partial class MainViewModel : ObservableObject
     private readonly IHardwareService _hardwareService;
 
     /// <summary>
-    /// Campo de respaldo para el indicador de actividad y bloqueo de interacción.
-    /// Mediante Source Generators, genera la propiedad pública reactiva <c>EstaOcupado</c>.
+    /// Indicador de actividad y bloqueo de interacción.
+    /// Mediante Source Generators sobre propiedades parciales, genera la implementación reactiva compatible con AOT.
     /// Notifica automáticamente a la propiedad calculada <see cref="NoEstaOcupado"/> y
     /// reevalúa la condición de ejecución de los comandos asíncronos.
     /// </summary>
@@ -28,7 +28,7 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(CrearPostCommand))]
     [NotifyCanExecuteChangedFor(nameof(AdjuntarFotoCommand))]
     [NotifyCanExecuteChangedFor(nameof(CapturarUbicacionCommand))]
-    private bool _estaOcupado;
+    public partial bool EstaOcupado { get; set; }
 
     /// <summary>
     /// Propiedad booleana inversa a <see cref="EstaOcupado"/> empleada como guarda declarativa (CanExecute)
@@ -39,18 +39,16 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Mensaje textual contextual exhibido en la interfaz para informar al usuario sobre
     /// la acción requerida, el progreso en curso, el éxito de la consulta o la causa del fallo.
-    /// Genera la propiedad pública <c>MensajeEstado</c>.
     /// </summary>
     [ObservableProperty]
-    private string _mensajeEstado = "Presione el botón para consultar publicaciones.";
+    public partial string MensajeEstado { get; set; } = "Presione el botón para consultar publicaciones.";
 
     /// <summary>
     /// Color contextual dinámico asignado al mensaje y al borde del banner en la vista.
     /// Asigna verde para éxito, rojo para desconexión o timeout, y naranja para errores HTTP.
-    /// Genera la propiedad pública <c>ColorEstado</c>.
     /// </summary>
     [ObservableProperty]
-    private Color _colorEstado = Colors.Gray;
+    public partial Color ColorEstado { get; set; } = Colors.Gray;
 
     /// <summary>
     /// Colección reactiva de publicaciones mostrada en el <see cref="CollectionView"/> de la vista.
@@ -58,25 +56,46 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public ObservableCollection<Post> Posts { get; } = new();
 
+    /// <summary>
+    /// Título ingresado en el formulario de creación de una publicación local.
+    /// </summary>
     [ObservableProperty]
-    private string _nuevoTitulo = string.Empty;
+    public partial string NuevoTitulo { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Contenido o cuerpo ingresado en el formulario de creación de una publicación local.
+    /// </summary>
     [ObservableProperty]
-    private string _nuevoCuerpo = string.Empty;
+    public partial string NuevoCuerpo { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Controla la visibilidad del panel desplegable para redactar una nueva publicación.
+    /// </summary>
     [ObservableProperty]
-    private bool _mostrarFormulario;
+    public partial bool MostrarFormulario { get; set; }
 
+    /// <summary>
+    /// Ruta en el almacenamiento interno de la aplicación de la fotografía adjunta.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TieneImagenAdjunta))]
-    private string? _rutaImagenAdjunta;
+    public partial string? RutaImagenAdjunta { get; set; }
 
+    /// <summary>
+    /// Indica si existe una imagen válida adjunta para mostrar su vista previa en la interfaz.
+    /// </summary>
     public bool TieneImagenAdjunta => !string.IsNullOrWhiteSpace(RutaImagenAdjunta);
 
+    /// <summary>
+    /// Cadena formateada con las coordenadas geográficas capturadas mediante GPS.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TieneUbicacion))]
-    private string? _ubicacionCapturada;
+    public partial string? UbicacionCapturada { get; set; }
 
+    /// <summary>
+    /// Indica si existen coordenadas GPS capturadas para mostrarlas en la vista.
+    /// </summary>
     public bool TieneUbicacion => !string.IsNullOrWhiteSpace(UbicacionCapturada);
 
     /// <summary>
@@ -244,7 +263,7 @@ public partial class MainViewModel : ObservableObject
             }
             else
             {
-                // Muestra el error devuelto por ValidadorPost
+                // Muestra el error devuelto por ValidadorPost o persistencia
                 MensajeEstado = resultado.Mensaje;
                 ColorEstado = Colors.Crimson;
             }

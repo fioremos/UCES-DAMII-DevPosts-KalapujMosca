@@ -115,6 +115,7 @@ public class PostServiceTests
 
         Assert.True(resultado.Exitoso);
         Assert.Equal(TipoError.Ninguno, resultado.Error);
+        Assert.NotNull(resultado.Datos);
         Assert.Equal(2, resultado.Datos.Count);
         Assert.Contains(resultado.Datos, p => p.Id == 1 && p.Title == "Post en caché");
         Assert.Contains("500", resultado.Mensaje, StringComparison.OrdinalIgnoreCase);

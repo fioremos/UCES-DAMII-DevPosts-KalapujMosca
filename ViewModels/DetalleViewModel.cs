@@ -12,12 +12,12 @@ namespace DevPostsApp.ViewModels;
 public partial class DetalleViewModel : ObservableObject, IQueryAttributable
 {
     /// <summary>
-    /// Campo de respaldo para la publicación seleccionada.
-    /// El atributo <see cref="ObservableProperty"/> genera automáticamente la propiedad pública
-    /// <c>Post</c> notificando cambios a la interfaz mediante <c>PropertyChanged</c>.
+    /// Publicación seleccionada cuya información completa se visualiza en pantalla.
+    /// El atributo <see cref="ObservablePropertyAttribute"/> sobre esta propiedad parcial genera la
+    /// implementación reactiva compatible con Native AOT notificando cambios mediante <c>PropertyChanged</c>.
     /// </summary>
     [ObservableProperty]
-    private Post? _post;
+    public partial Post? Post { get; set; }
 
     /// <summary>
     /// Recibe los parámetros de navegación enviados a través de <see cref="ShellNavigationQueryParameters"/>.
