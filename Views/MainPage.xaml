@@ -24,11 +24,12 @@
         </Grid>
 
         <!-- Formulario colapsable para alta local con validación y hardware -->
-        <Frame Grid.Row="1"
+        <Border Grid.Row="1"
                IsVisible="{Binding MostrarFormulario}"
                Padding="12"
-               CornerRadius="8"
-               BorderColor="#CCCCCC">
+               StrokeShape="RoundRectangle 8"
+               Stroke="#CCCCCC" 
+               StrokeThickness="1">
             <VerticalStackLayout Spacing="8">
                 <Label Text="Nueva Publicación Local" FontAttributes="Bold" FontSize="15" />
                 <Entry Placeholder="Título (mínimo 5 caracteres)"
@@ -71,7 +72,7 @@
                         BackgroundColor="SeaGreen"
                         TextColor="White" />
             </VerticalStackLayout>
-        </Frame>
+        </Border>
 
         <!-- Indicador de estado y errores -->
         <HorizontalStackLayout Grid.Row="2" Spacing="8" VerticalOptions="Center">
@@ -91,12 +92,12 @@
                         SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:Post">
-                    <Frame Margin="0,0,0,10" Padding="12" CornerRadius="8">
-                        <Frame.GestureRecognizers>
+                    <Border Margin="0,0,0,10" Padding="12" StrokeShape="RoundRectangle 8">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer
                                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}, Path=SeleccionarPostCommand}"
                                 CommandParameter="{Binding .}" />
-                        </Frame.GestureRecognizers>
+                        </Border.GestureRecognizers>
                         <VerticalStackLayout Spacing="4">
                             <Label Text="{Binding Title}"
                                    FontAttributes="Bold"
@@ -108,7 +109,7 @@
                                    MaxLines="2"
                                    LineBreakMode="TailTruncation" />
                         </VerticalStackLayout>
-                    </Frame>
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
